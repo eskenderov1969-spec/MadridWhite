@@ -774,7 +774,7 @@ $$('.page-title, .section-head h2').forEach(h => {
     'РБ Лейпциг': ['#dd0741', '#ffffff'], 'Севилья': ['#ffffff', '#d4001f'], 'Рома': ['#8e1f2f', '#f0bc42'], 'Вильярреал': ['#f7e11b', '#005187'], 'Атлетико': ['#cb3524', '#ffffff', '#272e61'],
     'Эльче': ['#ffffff', '#0a7a3a'], 'Райо Вальекано': ['#ffffff', '#d4001f'], 'Интер': ['#0e1e5b', '#ffffff', '#111111'], 'Бетис': ['#0bb363', '#ffffff'], 'Малага': ['#2f8fd8', '#ffffff'],
     'Реал Сосьедад': ['#0067b1', '#ffffff'], 'Эспаньол': ['#1d5bbf', '#ffffff'], 'Сельта': ['#8ac3ee', '#0b3a66'], 'ПСВ': ['#e2001a', '#ffffff'], 'Арсенал': ['#ef0107', '#ffffff'],
-    'ЛАСК': ['#161616', '#ffffff'], 'Шахтёр Донецк': ['#f47920', '#111111'], 'Атлетик Бильбао': ['#e5231b', '#ffffff'], 'Депортиво': ['#1d4fa8', '#ffffff'], 'Алавес': ['#0f4fa8', '#ffffff'],
+    'ЛАСК': ['#161616', '#ffffff'], 'Шахтёр Донецк': ['#f47920', '#111111'], 'Атлетик Бильбао': ['#e5231b', '#ffffff'], 'Депортиво': ['#1d4fa8', '#ffffff'], 'Реал Авила': ['#c8102e', '#ffffff'], 'Алавес': ['#0f4fa8', '#ffffff'],
     'Хетафе': ['#005999', '#ffffff'], 'Осасуна': ['#d91a21', '#0b1f4b'], 'Леванте': ['#b4122d', '#0b3a8a'] };
   // «герб» соперника: круг с буквами в цветах клуба (чужие эмблемы не используются)
   function teamBadge(name, cls) {
@@ -1081,7 +1081,7 @@ $$('.page-title, .section-head h2').forEach(h => {
 
   // ---------- Блоки на главной ----------
   function topScorers() {
-    // голы после 10 туров (data.js) + голы из матчей Ла Лиги после даты среза (matchInfo)
+    // голы после 17 туров (data.js) + голы из матчей Ла Лиги после даты среза (matchInfo)
     const add = {};
     D.results.filter(r => r.comp === 'Ла Лига' && r.date > (D.statsThrough || '')).forEach(r => {
       ((D.matchInfo || {})[r.date] || { scorers: [] }).scorers.filter(g => g.side === 'real').forEach(g => { add[g.name] = (add[g.name] || 0) + 1; });
@@ -1128,7 +1128,7 @@ $$('.page-title, .section-head h2').forEach(h => {
         <h3>Бомбардиры Реала в Ла Лиге</h3>
         <div class="hbars">${top.map(p => `
           <div class="hbar"><span>${p.name}</span><span class="track"><i class="fill" style="--w:${p.goals / mx * 100}%"></i></span><b>${p.goals}</b></div>`).join('')}</div>
-        <p class="muted small hw-note">Голы после 10 туров (LaLiga) и мячи матчей 1 и 7 ноября.</p>
+        <p class="muted small hw-note">Голы после 17 туров Ла Лиги.</p>
       </div>`;
     $$('#homeWidgets .hw-tiles b[data-to]').forEach(b => { const to = +b.dataset.to; b.textContent = '0'; setTimeout(() => { const t0 = performance.now(); (function tick(now) { const p = Math.min((now - t0) / 1100, 1); b.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); })(t0); }, 350); });
   }
@@ -1433,6 +1433,7 @@ $$('.page-title, .section-head h2').forEach(h => {
   stagger(document);
 
   /* ---------- 3. радар сравнения игроков ---------- */
+  Object.keys(window.PROFILES_R10 || {}).forEach(function (k) { if (P[k]) P[k].r10 = window.PROFILES_R10[k]; });
   var AXES = [
     ['Голы', function (s) { return s.goals; }],
     ['Удары', function (s) { return s.shots; }],
@@ -1440,7 +1441,7 @@ $$('.page-title, .section-head h2').forEach(h => {
     ['Голевые передачи', function (s) { return s.assists; }],
     ['Успешные обводки', function (s) { return s.dribbles; }]
   ];
-  function per90(p, f) { var s = p && p.stats; if (!s || !s.minutes || s.minutes < 200) return null; var v = f(s); return v == null ? null : v / s.minutes * 90; }
+  function per90(p, f) { var s = p && (p.r10 || p.stats); if (!s || !s.minutes || s.minutes < 200) return null; var v = f(s); return v == null ? null : v / s.minutes * 90; }
   function maxes() {
     return AXES.map(function (a) {
       var m = 0; Object.keys(P).forEach(function (k) { var v = per90(P[k], a[1]); if (v != null && v > m) m = v; });
